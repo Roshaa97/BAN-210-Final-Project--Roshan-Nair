@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_neural_scorecode",
+  "source_file": "Final Project-Roshan Nair/Workspaces/EMWS2/Neural/SCORECODE.sas",
+  "source_blob_sha": "8fb89a907b1cd7e6a3f31eda026da7c31b6efc4d",
+  "source_commit": "c4739474798626087e6128ee24fd2b5a4b597b9c",
+  "notes": "Trans + Varsel G_horsepower + Neural node score code chained on 23 rows of Auto MPG Data Set.csv; %DMNORMIP (an Enterprise Miner macro) stood in by a one-line left() macro; LENGTH _WARN_ added up front"
+}

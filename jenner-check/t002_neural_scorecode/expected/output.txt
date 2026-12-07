@@ -1,0 +1,16 @@
+                                                   The Jenner System                17:19 Monday, December 7, 2026     1
+
+                                                                                  G_
+                     Obs    car_name                     mpg    horsepower    horsepower     P_mpg
+
+                       1    chevrolet chevelle malibu     18       130             0        16.7685
+                       2    buick skylark 320             15       165             0        15.3102
+                       3    plymouth satellite            18       150             0        15.9708
+                       4    amc rebel sst                 16       150             0        16.6737
+                       5    ford torino                   17       140             0        17.0295
+                       6    ford galaxie 500              15       198             0        14.2014
+                       7    chevrolet impala              14       220             0        13.6199
+                       8    plymouth fury iii             14       215             0        14.1769
+                       9    pontiac catalina              14       225             0        13.3945
+                      10    amc ambassador dpl            15       190             0        14.2911
+

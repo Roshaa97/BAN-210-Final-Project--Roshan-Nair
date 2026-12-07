@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_trans_scorecode",
+  "source_file": "Final Project-Roshan Nair/Workspaces/EMWS2/Trans/TRAINSCORECODE.sas",
+  "source_blob_sha": "21760da8bf708b06f12e1c0ee52b7f0ffdf109d5",
+  "source_commit": "c4739474798626087e6128ee24fd2b5a4b597b9c",
+  "notes": "Trans node score code (cylinders/displacement/weight transforms) applied to 23 rows of Auto MPG Data Set.csv"
+}
