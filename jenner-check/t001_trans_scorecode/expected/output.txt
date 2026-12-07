@@ -1,0 +1,16 @@
+                                                   The Jenner System                17:19 Monday, December 7, 2026     1
+
+                                                       SQRT_                          PWR_                   SQRT_
+    Obs    car_name                     cylinders    cylinders    displacement    displacement    weight     weight
+
+      1    chevrolet chevelle malibu        8            1             307           0.88649       3504     0.73222
+      2    buick skylark 320                8            1             350           0.92392       3693     0.76794
+      3    plymouth satellite               8            1             318           0.89651       3436     0.71894
+      4    amc rebel sst                    8            1             304           0.88369       3433     0.71834
+      5    ford torino                      8            1             302           0.88181       3449     0.72150
+      6    ford galaxie 500                 8            1             429           0.98276       4341     0.87947
+      7    chevrolet impala                 8            1             454           0.99935       4354     0.88156
+      8    plymouth fury iii                8            1             440           0.99017       4312     0.87478
+      9    pontiac catalina                 8            1             455           1.00000       4425     0.89290
+     10    amc ambassador dpl               8            1             390           0.95507       3850     0.79640
+

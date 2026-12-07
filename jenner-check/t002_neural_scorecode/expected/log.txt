@@ -1,0 +1,466 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* rows taken from "Auto MPG Data Set.csv" (first 20 data rows + the three rows with horsepower = ?) */
+5          data work.auto;
+6            infile datalines dsd truncover;
+7            length horsepower $ 3 car_name $ 40;
+8            input mpg cylinders displacement horsepower $ weight acceleration model origin car_name $;
+9          datalines;
+33         ;
+34         run;
+NOTE: DATA WORK.AUTO
+
+NOTE: Processing inline DATALINES (23 lines)
+
+NOTE: The data set WORK.AUTO has 23 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+35         /* the Enterprise Miner macro %DMNORMIP left-aligns a character value; a one-line stand-in */
+36         %macro DMNORMIP(var);
+37           &var = left(&var);
+38         %mend DMNORMIP;
+39
+40         data work.scored;
+41           length _WARN_ $4;
+42           set work.auto;
+43         /* Trans node score code (Trans/TRAINSCORECODE.sas) */
+44         *------------------------------------------------------------*;
+45         * TRANSFORM: cylinders , sqrt(max(cylinders-3, 0.0)/5);
+46         *------------------------------------------------------------*;
+47         drop Trans_SCALEVAR_1;
+48         label SQRT_cylinders = 'Transformed cylinders';
+49         if cylinders eq . then SQRT_cylinders = .;
+50         else do;
+51         Trans_SCALEVAR_1 = max(cylinders-3, 0.0)/5;
+52         if Trans_SCALEVAR_1 >= 0 then SQRT_cylinders = Sqrt(Trans_SCALEVAR_1);
+53         else SQRT_cylinders = .;
+54         end;
+55         *------------------------------------------------------------*;
+56         * TRANSFORM: displacement , (max(displacement-68, 0.0)/387)**0.25;
+57         *------------------------------------------------------------*;
+58         drop Trans_SCALEVAR_2;
+59         label PWR_displacement = 'Transformed displacement';
+60         if displacement eq . then PWR_displacement = .;
+61         else do;
+62         Trans_SCALEVAR_2 = max(displacement-68, 0.0)/387;
+63         PWR_displacement = (Trans_SCALEVAR_2)**0.25;
+64         end;
+65         *------------------------------------------------------------*;
+66         * TRANSFORM: weight , sqrt(max(weight-1613, 0.0)/3527);
+67         *------------------------------------------------------------*;
+68         drop Trans_SCALEVAR_5;
+69         label SQRT_weight = 'Transformed weight';
+70         if weight eq . then SQRT_weight = .;
+71         else do;
+72         Trans_SCALEVAR_5 = max(weight-1613, 0.0)/3527;
+73         if Trans_SCALEVAR_5 >= 0 then SQRT_weight = Sqrt(Trans_SCALEVAR_5);
+74         else SQRT_weight = .;
+75         end;
+76         /* Varsel node: grouping of horsepower (Varsel/VARSELCODE/G_horsepower.sas) */
+77         /*----G_horsepower begin----*/
+78         length _NORM3 $ 3;
+79         _NORM3 = put( horsepower , $3. );
+80         %DMNORMIP( _NORM3 )
+81         drop _NORM3;
+82         select(_NORM3);
+83         when('100' ) G_horsepower = 1;
+84         when('102' ) G_horsepower = 1;
+85         when('103' ) G_horsepower = 1;
+86         when('105' ) G_horsepower = 1;
+87         when('107' ) G_horsepower = 1;
+88         when('108' ) G_horsepower = 1;
+89         when('110' ) G_horsepower = 1;
+90         when('112' ) G_horsepower = 1;
+91         when('115' ) G_horsepower = 3;
+92         when('116' ) G_horsepower = 3;
+93         when('120' ) G_horsepower = 1;
+94         when('122' ) G_horsepower = 1;
+95         when('125' ) G_horsepower = 1;
+96         when('129' ) G_horsepower = 0;
+97         when('130' ) G_horsepower = 0;
+98         when('135' ) G_horsepower = 1;
+99         when('137' ) G_horsepower = 0;
+100        when('138' ) G_horsepower = 0;
+101        when('139' ) G_horsepower = 1;
+102        when('140' ) G_horsepower = 0;
+103        when('142' ) G_horsepower = 0;
+104        when('145' ) G_horsepower = 0;
+105        when('148' ) G_horsepower = 0;
+106        when('149' ) G_horsepower = 0;
+107        when('150' ) G_horsepower = 0;
+108        when('153' ) G_horsepower = 0;
+109        when('155' ) G_horsepower = 0;
+110        when('158' ) G_horsepower = 0;
+111        when('160' ) G_horsepower = 0;
+112        when('165' ) G_horsepower = 0;
+113        when('170' ) G_horsepower = 0;
+114        when('175' ) G_horsepower = 0;
+115        when('180' ) G_horsepower = 0;
+116        when('190' ) G_horsepower = 0;
+117        when('198' ) G_horsepower = 0;
+118        when('200' ) G_horsepower = 0;
+119        when('208' ) G_horsepower = 0;
+120        when('210' ) G_horsepower = 0;
+121        when('215' ) G_horsepower = 0;
+122        when('220' ) G_horsepower = 0;
+123        when('225' ) G_horsepower = 0;
+124        when('46' ) G_horsepower = 3;
+125        when('48' ) G_horsepower = 7;
+126        when('49' ) G_horsepower = 4;
+127        when('52' ) G_horsepower = 4;
+128        when('53' ) G_horsepower = 5;
+129        when('54' ) G_horsepower = 2;
+130        when('58' ) G_horsepower = 6;
+131        when('60' ) G_horsepower = 4;
+132        when('61' ) G_horsepower = 5;
+133        when('62' ) G_horsepower = 5;
+134        when('63' ) G_horsepower = 6;
+135        when('65' ) G_horsepower = 6;
+136        when('66' ) G_horsepower = 6;
+137        when('67' ) G_horsepower = 5;
+138        when('68' ) G_horsepower = 5;
+139        when('69' ) G_horsepower = 5;
+140        when('70' ) G_horsepower = 5;
+141        when('71' ) G_horsepower = 4;
+142        when('72' ) G_horsepower = 1;
+143        when('74' ) G_horsepower = 5;
+144        when('75' ) G_horsepower = 4;
+145        when('76' ) G_horsepower = 4;
+146        when('77' ) G_horsepower = 3;
+147        when('78' ) G_horsepower = 4;
+148        when('79' ) G_horsepower = 3;
+149        when('80' ) G_horsepower = 4;
+150        when('82' ) G_horsepower = 4;
+151        when('83' ) G_horsepower = 4;
+152        when('84' ) G_horsepower = 4;
+153        when('85' ) G_horsepower = 3;
+154        when('86' ) G_horsepower = 3;
+155        when('87' ) G_horsepower = 3;
+156        when('88' ) G_horsepower = 3;
+157        when('89' ) G_horsepower = 3;
+158        when('90' ) G_horsepower = 3;
+159        when('91' ) G_horsepower = 1;
+160        when('92' ) G_horsepower = 4;
+161        when('93' ) G_horsepower = 3;
+162        when('94' ) G_horsepower = 2;
+163        when('95' ) G_horsepower = 2;
+164        when('96' ) G_horsepower = 4;
+165        when('97' ) G_horsepower = 2;
+166        when('98' ) G_horsepower = 1;
+167        when('?' ) G_horsepower = 4;
+168        otherwise substr(_WARN_, 2, 1) = 'U';
+169        end;
+170        label G_horsepower="Grouped Levels for  horsepower";
+171        /*----horsepower end----*/
+172        /* Neural node score code (Neural/SCORECODE.sas) */
+173        ***********************************;
+174        *** Begin Scoring Code for Neural;
+175        ***********************************;
+176        DROP _DM_BAD _EPS _NOCL_ _MAX_ _MAXP_ _SUM_ _NTRIALS;
+177         _DM_BAD = 0;
+178         _NOCL_ = .;
+179         _MAX_ = .;
+180         _MAXP_ = .;
+181         _SUM_ = .;
+182         _NTRIALS = .;
+183         _EPS =                1E-10;
+184        LENGTH _WARN_ $4
+185        ;
+186              label S_PWR_displacement = 'Standard: PWR_displacement' ;
+187
+188              label S_SQRT_weight = 'Standard: SQRT_weight' ;
+189
+190              label S_acceleration = 'Standard: acceleration' ;
+191
+192              label S_model = 'Standard: model' ;
+193
+194              label S_origin = 'Standard: origin' ;
+195
+196              label G_horsepower0 = 'Dummy: G_horsepower=0' ;
+197
+198              label G_horsepower1 = 'Dummy: G_horsepower=1' ;
+199
+200              label G_horsepower2 = 'Dummy: G_horsepower=2' ;
+201
+202              label G_horsepower3 = 'Dummy: G_horsepower=3' ;
+203
+204              label G_horsepower4 = 'Dummy: G_horsepower=4' ;
+205
+206              label G_horsepower5 = 'Dummy: G_horsepower=5' ;
+207
+208              label G_horsepower6 = 'Dummy: G_horsepower=6' ;
+209
+210              label H11 = 'Hidden: H1=1' ;
+211
+212              label H12 = 'Hidden: H1=2' ;
+213
+214              label H13 = 'Hidden: H1=3' ;
+215
+216              label H14 = 'Hidden: H1=4' ;
+217
+218              label H15 = 'Hidden: H1=5' ;
+219
+220              label P_mpg = 'Predicted: mpg' ;
+221
+222              label  _WARN_ = "Warnings";
+223
+224        *** Generate dummy variables for G_horsepower ;
+225        drop G_horsepower0 G_horsepower1 G_horsepower2 G_horsepower3 G_horsepower4
+226                G_horsepower5 G_horsepower6 ;
+227        *** encoding is sparse, initialize to zero;
+228        G_horsepower0 = 0;
+229        G_horsepower1 = 0;
+230        G_horsepower2 = 0;
+231        G_horsepower3 = 0;
+232        G_horsepower4 = 0;
+233        G_horsepower5 = 0;
+234        G_horsepower6 = 0;
+235        if missing( G_horsepower ) then do;
+236           G_horsepower0 = .;
+237           G_horsepower1 = .;
+238           G_horsepower2 = .;
+239           G_horsepower3 = .;
+240           G_horsepower4 = .;
+241           G_horsepower5 = .;
+242           G_horsepower6 = .;
+243           substr(_warn_,1,1) = 'M';
+244           _DM_BAD = 1;
+245        end;
+246        else do;
+247           length _dm12 $ 12; drop _dm12 ;
+248           _dm12 = put( G_horsepower , BEST12. );
+249           %DMNORMIP( _dm12 )
+250           _dm_find = 0; drop _dm_find;
+251           if _dm12 <= '3'  then do;
+252              if _dm12 <= '1'  then do;
+253                 if _dm12 = '0'  then do;
+254                    G_horsepower0 = 1;
+255                    _dm_find = 1;
+256                 end;
+257                 else do;
+258                    if _dm12 = '1'  then do;
+259                       G_horsepower1 = 1;
+260                       _dm_find = 1;
+261                    end;
+262                 end;
+263              end;
+264              else do;
+265                 if _dm12 = '2'  then do;
+266                    G_horsepower2 = 1;
+267                    _dm_find = 1;
+268                 end;
+269                 else do;
+270                    if _dm12 = '3'  then do;
+271                       G_horsepower3 = 1;
+272                       _dm_find = 1;
+273                    end;
+274                 end;
+275              end;
+276           end;
+277           else do;
+278              if _dm12 <= '5'  then do;
+279                 if _dm12 = '4'  then do;
+280                    G_horsepower4 = 1;
+281                    _dm_find = 1;
+282                 end;
+283                 else do;
+284                    if _dm12 = '5'  then do;
+285                       G_horsepower5 = 1;
+286                       _dm_find = 1;
+287                    end;
+288                 end;
+289              end;
+290              else do;
+291                 if _dm12 = '6'  then do;
+292                    G_horsepower6 = 1;
+293                    _dm_find = 1;
+294                 end;
+295                 else do;
+296                    if _dm12 = '7'  then do;
+297                       G_horsepower0 = -1;
+298                       G_horsepower1 = -1;
+299                       G_horsepower2 = -1;
+300                       G_horsepower3 = -1;
+301                       G_horsepower4 = -1;
+302                       G_horsepower5 = -1;
+303                       G_horsepower6 = -1;
+304                       _dm_find = 1;
+305                    end;
+306                 end;
+307              end;
+308           end;
+309           if not _dm_find then do;
+310              G_horsepower0 = .;
+311              G_horsepower1 = .;
+312              G_horsepower2 = .;
+313              G_horsepower3 = .;
+314              G_horsepower4 = .;
+315              G_horsepower5 = .;
+316              G_horsepower6 = .;
+317              substr(_warn_,2,1) = 'U';
+318              _DM_BAD = 1;
+319           end;
+320        end;
+321
+322        *** *************************;
+323        *** Checking missing input Interval
+324        *** *************************;
+325
+326        IF NMISS(
+327           PWR_displacement ,
+328           SQRT_weight ,
+329           acceleration ,
+330           model ,
+331           origin   ) THEN DO;
+332           SUBSTR(_WARN_, 1, 1) = 'M';
+333
+334           _DM_BAD = 1;
+335        END;
+336        *** *************************;
+337        *** Writing the Node intvl ;
+338        *** *************************;
+339        IF _DM_BAD EQ 0 THEN DO;
+340           S_PWR_displacement  =    -3.85946672878638 +     5.56143158103166 *
+341                PWR_displacement ;
+342           S_SQRT_weight  =     -2.8995832574349 +      4.9516224140926 * SQRT_weight
+343                 ;
+344           S_acceleration  =    -5.65655377081867 +      0.3645839108031 *
+345                acceleration ;
+346           S_model  =    -20.4776175489859 +     0.26959850875952 * model ;
+347           S_origin  =    -1.96077366996082 +     1.22260005303439 * origin ;
+348        END;
+349        ELSE DO;
+350           IF MISSING( PWR_displacement ) THEN S_PWR_displacement  = . ;
+351           ELSE S_PWR_displacement  =    -3.85946672878638 +     5.56143158103166 *
+352                PWR_displacement ;
+353           IF MISSING( SQRT_weight ) THEN S_SQRT_weight  = . ;
+354           ELSE S_SQRT_weight  =     -2.8995832574349 +      4.9516224140926 *
+355                SQRT_weight ;
+356           IF MISSING( acceleration ) THEN S_acceleration  = . ;
+357           ELSE S_acceleration  =    -5.65655377081867 +      0.3645839108031 *
+358                acceleration ;
+359           IF MISSING( model ) THEN S_model  = . ;
+360           ELSE S_model  =    -20.4776175489859 +     0.26959850875952 * model ;
+361           IF MISSING( origin ) THEN S_origin  = . ;
+362           ELSE S_origin  =    -1.96077366996082 +     1.22260005303439 * origin ;
+363        END;
+364        *** *************************;
+365        *** Writing the Node nom ;
+366        *** *************************;
+367        *** *************************;
+368        *** Writing the Node H1 ;
+369        *** *************************;
+370        IF _DM_BAD EQ 0 THEN DO;
+371           H11  =    -0.22561664220788 * S_PWR_displacement  +     0.29279986935289 *
+372                S_SQRT_weight  +    -0.08154144101082 * S_acceleration
+373                  +    -1.57373487646847 * S_model  +    -0.56643338809607 * S_origin
+374                 ;
+375           H12  =     4.93599986000727 * S_PWR_displacement  +    -3.01836024392518 *
+376                S_SQRT_weight  +     0.41423051735248 * S_acceleration
+377                  +      0.9905881549869 * S_model  +     5.10007136657153 * S_origin
+378                 ;
+379           H13  =    -1.53185013413527 * S_PWR_displacement  +     2.07646959989326 *
+380                S_SQRT_weight  +     0.62803777105863 * S_acceleration
+381                  +    -0.48474075845178 * S_model  +    -2.46960471429882 * S_origin
+382                 ;
+383           H14  =     1.96220002879875 * S_PWR_displacement  +    -2.87264187685342 *
+384                S_SQRT_weight  +    -0.33516368597319 * S_acceleration
+385                  +    -2.66240440595274 * S_model  +     2.74431141979393 * S_origin
+386                 ;
+387           H15  =    -4.48005247601382 * S_PWR_displacement  +    -0.00584042704999 *
+388                S_SQRT_weight  +    -1.88583017304181 * S_acceleration
+389                  +     0.28789605983299 * S_model  +     0.01833307183986 * S_origin
+390                 ;
+391           H11  = H11  +    -0.32589822322206 * G_horsepower0
+392                  +    -2.11513303881614 * G_horsepower1  +     0.24624362754708 *
+393                G_horsepower2  +    -0.20585055130122 * G_horsepower3
+394                  +    -0.19436717896363 * G_horsepower4  +     0.16856024419836 *
+395                G_horsepower5  +     -0.3165843590158 * G_horsepower6 ;
+396           H12  = H12  +      -1.053307301652 * G_horsepower0
+397                  +    -1.34604130948168 * G_horsepower1  +     2.53331408689217 *
+398                G_horsepower2  +    -0.88094896944232 * G_horsepower3
+399                  +    -0.04212737578867 * G_horsepower4  +     1.70833493332698 *
+400                G_horsepower5  +     0.50679394243914 * G_horsepower6 ;
+401           H13  = H13  +    -1.10735170928115 * G_horsepower0
+402                  +    -1.27815205151561 * G_horsepower1  +    -2.93732966593975 *
+403                G_horsepower2  +     0.26560257283006 * G_horsepower3
+404                  +     1.27772842560416 * G_horsepower4  +      0.4182236705835 *
+405                G_horsepower5  +     0.96211923165101 * G_horsepower6 ;
+406           H14  = H14  +     0.70529046022495 * G_horsepower0
+407                  +        5.00762903292 * G_horsepower1  +     3.12940883992694 *
+408                G_horsepower2  +    -0.47131349103044 * G_horsepower3
+409                  +    -2.50517134874503 * G_horsepower4  +    -0.23400568544976 *
+410                G_horsepower5  +    -4.01167816695482 * G_horsepower6 ;
+411           H15  = H15  +    -0.83580412810395 * G_horsepower0
+412                  +     0.33584823926172 * G_horsepower1  +     1.47861687233833 *
+413                G_horsepower2  +     0.29972014231897 * G_horsepower3
+414                  +    -0.40796294853021 * G_horsepower4  +    -0.61530226688032 *
+415                G_horsepower5  +    -1.22502721368356 * G_horsepower6 ;
+416           H11  =    -1.25220742338907 + H11 ;
+417           H12  =     3.55054085911683 + H12 ;
+418           H13  =    -1.57744423775478 + H13 ;
+419           H14  =     1.61611384879506 + H14 ;
+420           H15  =    -2.43404899996786 + H15 ;
+421           H11  = TANH(H11 );
+422           H12  = TANH(H12 );
+423           H13  = TANH(H13 );
+424           H14  = TANH(H14 );
+425           H15  = TANH(H15 );
+426        END;
+427        ELSE DO;
+428           H11  = .;
+429           H12  = .;
+430           H13  = .;
+431           H14  = .;
+432           H15  = .;
+433        END;
+434        *** *************************;
+435        *** Writing the Node intervalTargets ;
+436        *** *************************;
+437        IF _DM_BAD EQ 0 THEN DO;
+438           P_mpg  =     4.35521208192278 * H11  +    -3.55839496594162 * H12
+439                  +    -5.14861993092215 * H13  +    -2.82316167679099 * H14
+440                  +     2.90190723352924 * H15 ;
+441           P_mpg  = P_mpg  +     3.23232456419777 * S_PWR_displacement
+442                  +    -2.67328859312353 * S_SQRT_weight  +     1.92259283968828 *
+443                S_acceleration  +     3.07674646933812 * S_model
+444                  +     1.60808322499289 * S_origin ;
+445           P_mpg  = P_mpg  +    -9.00526279781947 * G_horsepower0
+446                  +    -2.85437315145606 * G_horsepower1  +    -4.83234195044209 *
+447                G_horsepower2  +    -1.19030839841495 * G_horsepower3
+448                  +      1.2579767801169 * G_horsepower4  +     2.09998268656574 *
+449                G_horsepower5  +     2.95490641856222 * G_horsepower6 ;
+450           P_mpg  =     29.6876860089066 + P_mpg ;
+451        END;
+452        ELSE DO;
+453           P_mpg  = .;
+454        END;
+455        IF _DM_BAD EQ 1 THEN DO;
+456           P_mpg  =     23.5238993710691;
+457        END;
+458        ********************************;
+459        *** End Scoring Code for Neural;
+460        ********************************;
+461        run;
+NOTE: DATA WORK.SCORED
+
+
+NOTE: There were 23 observations read from the data set WORK.AUTO.
+NOTE: The data set WORK.SCORED has 23 observations and 25 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+462
+463        proc print data=work.scored(obs=10);
+464          var car_name mpg horsepower G_horsepower P_mpg;
+465        run;
+NOTE: PROC PRINT data=WORK.SCORED
+
+
+NOTE: There were 10 observations read from the data set WORK.SCORED.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
